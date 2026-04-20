@@ -37,6 +37,8 @@ test.describe('Task management', () => {
 
     await test.step('Validate the API-created task in the UI', async () => {
       await taskPage.gotoInbox();
+      await page.reload();
+      await page.waitForLoadState('networkidle');
       await expect(await taskPage.getTask(apiTaskName)).toBeVisible();
     });
 

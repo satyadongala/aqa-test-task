@@ -14,15 +14,32 @@ export type TaskDto = {
 };
 
 export class TaskApi {
-  constructor(private readonly apiClient: ApiClient) {}
+  constructor(private readonly apiClient: ApiClient) { }
 
   async getInboxProjectId(): Promise<number> {
-    const response = await this.apiClient.get('/api/v1/projects', true);
-    const projects = (await response.json()) as ProjectDto[];
-    const inboxProject = projects.find(project => project.title === 'Inbox') ?? projects[0];
+    let page = 1;
+    const perPage = 50;
 
-    expect(inboxProject).toBeDefined();
-    return inboxProject.id;
+    while (true) {
+      const response = await this.apiClient.get(
+        `/api/v1/projects?page=${page}&per_page=${perPage}`,
+        true,
+      );
+      const projects = (await response.json()) as ProjectDto[];
+
+      const inboxProject = projects.find(project => project.title === 'Inbox');
+      if (inboxProject) {
+        return inboxProject.id;
+      }
+
+      // No more pages
+      if (projects.length < perPage) {
+        break;
+      }
+      page++;
+    }
+
+    throw new Error('Inbox project not found across all pages');
   }
 
   async createTask(title: string, projectId?: number): Promise<TaskDto> {

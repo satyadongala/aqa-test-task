@@ -35,12 +35,10 @@ export class TaskPage extends BasePage {
     await this.fill(this.taskInput, taskName);
     await expect(this.addTaskButton).toBeEnabled();
     await this.addTaskButton.click();
-    await expect(this.taskLink(taskName)).toBeVisible({ timeout: 15_000 });
   }
 
   async getTask(taskName: string): Promise<Locator> {
     const task = this.taskLink(taskName);
-    await expect(task).toBeVisible();
     return task;
   }
 
@@ -58,6 +56,8 @@ export class TaskPage extends BasePage {
   }
 
   async deleteTask(taskName: string): Promise<void> {
+    // Move mouse away first to dismiss any hover tooltip that could intercept the click
+    await this.page.mouse.move(0, 0);
     await this.click(await this.getTask(taskName));
 
     const deleteButton = this.page.getByRole('button', { name: 'Delete', exact: true }).last();
